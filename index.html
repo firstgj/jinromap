@@ -475,7 +475,7 @@ const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 const API='https://script.google.com/macros/s/AKfycby0CnePVV_iHdFYD9XtaNj1y4b92oh9eXV54_akOPknwUn9lR4vmB9lS4IykMROdhyV1Q/exec';
 const LMSG={no:'코드가 맞지 않아요. 학원에서 받은 코드를 확인해 주세요.',exp:'이용 기간이 끝난 코드예요. 새 이용권을 구매하거나 학원에 문의해 주세요.',dev:'이미 다른 휴대폰에서 사용 중인 코드예요. 코드는 처음 입력한 휴대폰 1대에서만 쓸 수 있어요.',block:'사용이 중지된 코드예요. 학원에 문의해 주세요.',scope:'이 코드로는 열 수 없는 서비스예요. 학원에 문의해 주세요.',net:'인터넷 연결을 확인한 뒤 다시 시도해 주세요.',srv:'잠시 후 다시 시도해 주세요.'};
 function devId(){let d='';try{d=localStorage.getItem('fg-dev')||''}catch(e){}if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem('fg-dev',d)}catch(e){}}return d}
-async function askKey(m,code){let r;try{const res=await fetch(API+'?a=open&m='+m+'&c='+encodeURIComponent(code)+'&d='+encodeURIComponent(devId()),{cache:'no-store'});r=await res.json()}catch(e){throw new Error('net')}if(!r||!r.ok)throw new Error((r&&r.e)||'no');return r}
+async function askKey(m,code){let r;try{const res=await fetch(API+'?a=open&m='+m+'&k='+encodeURIComponent(code)+'&d='+encodeURIComponent(devId()),{cache:'no-store'});r=await res.json()}catch(e){throw new Error('net')}if(!r||!r.ok)throw new Error((r&&r.e)||'no');return r}
 async function openData(code){const r=await askKey('nm',code);const dk=await crypto.subtle.importKey('raw',b64(r.k),'AES-GCM',false,['decrypt']);
  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},dk,b64(ENC.c));
  const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return{DB:JSON.parse(txt),n:r.n,x:r.x||0,p:r.p||''}}
